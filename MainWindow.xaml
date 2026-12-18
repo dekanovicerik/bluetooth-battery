@@ -1,0 +1,152 @@
+<Window x:Class="BluetoothBattery.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bluetooth Battery" Width="388" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        FontFamily="Segoe UI Variable, Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+        <Style x:Key="ControlButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="HitArea" CornerRadius="6" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HitArea" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="HitArea" Property="Opacity" Value="0.64"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="HitArea" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="HitArea" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Border BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="8">
+        <StackPanel>
+            <Grid Margin="18,18,14,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="38" Height="38" Background="{DynamicResource TintBrush}" CornerRadius="10"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="&#xE702;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="17"
+                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="11,0,8,0" VerticalAlignment="Center">
+                    <TextBlock Text="Bluetooth Battery" FontSize="20" FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level1"/>
+                    <TextBlock x:Name="Subtitle" Margin="0,3,0,0" Text="Checking connected devices…"
+                               Foreground="{DynamicResource SecondaryBrush}" FontSize="12"
+                               AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+                <Button Grid.Column="2" x:Name="RefreshButton" Style="{StaticResource ControlButton}" Width="34" Height="34"
+                        Padding="0" VerticalAlignment="Center" Click="RefreshClicked" ToolTip="Refresh"
+                        AutomationProperties.Name="Refresh">
+                    <TextBlock Text="&#xE72C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"/>
+                </Button>
+                <Button Grid.Column="3" Style="{StaticResource ControlButton}" Width="34" Height="34"
+                        Padding="0" Margin="2,0,0,0" VerticalAlignment="Center" Click="DismissClicked"
+                        ToolTip="Close panel" AutomationProperties.Name="Close panel">
+                    <TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"/>
+                </Button>
+            </Grid>
+            <ScrollViewer x:Name="DeviceScroll" MaxHeight="392" VerticalScrollBarVisibility="Auto" Focusable="False"
+                          Margin="16,0,12,16">
+                <StackPanel Margin="0,0,4,0">
+                    <StackPanel x:Name="Rows"/>
+                    <TextBlock x:Name="DisconnectFeedback" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12"
+                               Margin="9,3,9,4" Foreground="{DynamicResource SecondaryBrush}"
+                               AutomationProperties.LiveSetting="Polite"/>
+                    <Expander x:Name="OtherDevices" Header="Other devices" Foreground="{DynamicResource SecondaryBrush}"
+                              Margin="0,1,0,0" KeyboardNavigation.TabNavigation="Continue">
+                        <Expander.Template>
+                            <ControlTemplate TargetType="Expander">
+                                <StackPanel>
+                                    <ToggleButton IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  AutomationProperties.Name="Other devices">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border x:Name="Surface" CornerRadius="6" Padding="9,7"
+                                                        Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                                                    <Grid>
+                                                        <TextBlock Text="Other devices" FontSize="12"
+                                                                   Foreground="{TemplateBinding Foreground}"/>
+                                                        <TextBlock x:Name="Chevron" Text="&#xE70D;" FontSize="10"
+                                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                   Foreground="{TemplateBinding Foreground}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                                        <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="Chevron" Property="Text" Value="&#xE70E;"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <ContentPresenter x:Name="DeviceContent" Margin="0,3,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsExpanded" Value="True">
+                                        <Setter TargetName="DeviceContent" Property="Visibility" Value="Visible"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Expander.Template>
+                        <StackPanel>
+                            <StackPanel x:Name="PairedRows"/>
+                            <TextBlock x:Name="ConnectionFeedback" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12"
+                                       Margin="9,3,9,4" Foreground="{DynamicResource SecondaryBrush}"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+            <Border Background="{DynamicResource FooterBrush}" BorderBrush="{DynamicResource StrokeBrush}"
+                    BorderThickness="0,1,0,0" Padding="10,6,10,6" CornerRadius="0,0,7,7">
+                <Grid>
+                    <Button Style="{StaticResource ControlButton}" Click="SettingsClicked"
+                            HorizontalAlignment="Left" AutomationProperties.Name="Bluetooth settings">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Bluetooth settings" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>
+
+
+
